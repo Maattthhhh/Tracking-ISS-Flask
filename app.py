@@ -51,6 +51,7 @@ def index():
                         page_soup = soup(response.content, "html.parser")
                         paragraphs = page_soup.findAll('p')
                         filter_phrases = ["was the", "is the", "are the", "was a", "is a", "are a"]
+                        exclude = "This is an accepted version of this page"
                         wikimages = page_soup.findAll('img', {'src': re.compile(r"\.(jpg|jpeg|png|gif|webp)", re.IGNORECASE)})
                         wikimage_src = "static/clippy.png"
                         for img in wikimages:
@@ -74,14 +75,20 @@ def index():
                         
                         for p in paragraphs:
                             paragraph_text = p.get_text().lower()
-                            if any(phrase in paragraph_text for phrase in filter_phrases):
-                                text_with_notations = p.get_text()
-                                cleaned_text = re.sub(r'\[\d+\]', '', text_with_notations)
-                                print()
-                                print("The International Space Station is currently near "+iss['localityInfo']['informative'][0]['name']+".")
-                                print()
-                                print(cleaned_text)
-                                break
+                             # Skip this paragraph if it is the "accepted version" notice
+                            if exclude.lower() in paragraph_text:
+                                continue
+
+                            # Skip it if it doesn't contain any of the phrases we want
+                            if not any(phrase in paragraph_text for phrase in filter_phrases):
+                                continue
+                            text_with_notations = p.get_text()
+                            cleaned_text = re.sub(r'\[\d+\]', '', text_with_notations)
+                            print()
+                            print("The International Space Station is currently near "+iss['localityInfo']['informative'][0]['name']+".")
+                            print()
+                            print(cleaned_text)
+                            break
                     else:
                         print("The International Space Station is currently near "+iss['localityInfo']['informative'][0]['name']+".")
                 else:
@@ -95,6 +102,7 @@ def index():
                         page_soup = soup(response.content, "html.parser")
                         paragraphs = page_soup.findAll('p')
                         filter_phrases = ["was the", "is the", "are the", "was a", "is a", "are a"]
+                        exclude = "This is an accepted version of this page"
                         wikimages = page_soup.findAll('img', {'src': re.compile(r"\.(jpg|jpeg|png|gif|webp)", re.IGNORECASE)})
                         wikimage_src = "static/clippy.png"
                         for img in wikimages:
@@ -118,14 +126,20 @@ def index():
 
                         for p in paragraphs:
                             paragraph_text = p.get_text().lower()
-                            if any(phrase in paragraph_text for phrase in filter_phrases):
-                                text_with_notations = p.get_text()
-                                cleaned_text = re.sub(r'\[\d+\]', '', text_with_notations)
-                                print()
-                                print("The International Space Station is currently near "+iss['continent'])
-                                print()
-                                print(cleaned_text)
-                                break
+                             # Skip this paragraph if it is the "accepted version" notice
+                            if exclude.lower() in paragraph_text:
+                                continue
+
+                            # Skip it if it doesn't contain any of the phrases we want
+                            if not any(phrase in paragraph_text for phrase in filter_phrases):
+                                continue
+                            text_with_notations = p.get_text()
+                            cleaned_text = re.sub(r'\[\d+\]', '', text_with_notations)
+                            print()
+                            print("The International Space Station is currently near "+iss['continent'])
+                            print()
+                            print(cleaned_text)
+                            break
                     else:
                         cleaned_text = "The International Space Station is currently near "+iss['continent']+"."
             else:
@@ -139,6 +153,7 @@ def index():
                     page_soup = soup(response.content, "html.parser")
                     paragraphs = page_soup.findAll('p')
                     filter_phrases = ["was the", "is the", "are the", "was a", "is a", "are a"]
+                    exclude = "This is an accepted version of this page"
                     wikimages = page_soup.findAll('img', {'src': re.compile(r"\.(jpg|jpeg|png|gif|webp)", re.IGNORECASE)})
                     wikimage_src = "static/clippy.png"
                     for img in wikimages:
@@ -162,14 +177,20 @@ def index():
 
                     for p in paragraphs:
                         paragraph_text = p.get_text().lower()
-                        if any(phrase in paragraph_text for phrase in filter_phrases):
-                            text_with_notations = p.get_text()
-                            cleaned_text = re.sub(r'\[\d+\]', '', text_with_notations)
-                            print()
-                            print("The International Space Station is currently near "+iss['countryName'])
-                            print()
-                            print(cleaned_text)
-                            break
+                         # Skip this paragraph if it is the "accepted version" notice
+                        if exclude.lower() in paragraph_text:
+                            continue
+
+                        # Skip it if it doesn't contain any of the phrases we want
+                        if not any(phrase in paragraph_text for phrase in filter_phrases):
+                            continue
+                        text_with_notations = p.get_text()
+                        cleaned_text = re.sub(r'\[\d+\]', '', text_with_notations)
+                        print()
+                        print("The International Space Station is currently near "+iss['countryName'])
+                        print()
+                        print(cleaned_text)
+                        break
                 else:
                     print()
                     cleaned_text = "The International Space Station is currently near "+iss['countryName']
@@ -184,6 +205,7 @@ def index():
                 page_soup = soup(response.content, "html.parser")
                 paragraphs = page_soup.findAll('p')
                 filter_phrases = ["was the", "is the", "are the", "was a", "is a", "are a"]
+                exclude = "This is an accepted version of this page"
                 wikimages = page_soup.findAll('img', {'src': re.compile(r"\.(jpg|jpeg|png|gif|webp)", re.IGNORECASE)})
                 wikimage_src = "static/clippy.png"
                 for img in wikimages:
@@ -207,14 +229,20 @@ def index():
 
                 for p in paragraphs:
                     paragraph_text = p.get_text().lower()
-                    if any(phrase in paragraph_text for phrase in filter_phrases):
-                        text_with_notations = p.get_text()
-                        cleaned_text = re.sub(r'\[\d+\]', '', text_with_notations)
-                        print()
-                        print("The International Space Station is currently near "+iss['locality']+", "+iss['countryName']+".")
-                        print()
-                        print(cleaned_text)
-                        break
+                     # Skip this paragraph if it is the "accepted version" notice
+                    if exclude.lower() in paragraph_text:
+                        continue
+
+                    # Skip it if it doesn't contain any of the phrases we want
+                    if not any(phrase in paragraph_text for phrase in filter_phrases):
+                        continue
+                    text_with_notations = p.get_text()
+                    cleaned_text = re.sub(r'\[\d+\]', '', text_with_notations)
+                    print()
+                    print("The International Space Station is currently near "+iss['locality']+", "+iss['countryName']+".")
+                    print()
+                    print(cleaned_text)
+                    break
             else:
                 print()
                 try:

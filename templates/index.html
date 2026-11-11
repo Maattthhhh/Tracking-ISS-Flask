@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://pyscript.net/latest/pyscript.css" />
     <link rel="icon" type="image/jpg" sizes="16x16" href="static/internationalspacestation.jpg">
     <title>Where is the ISS?</title>
 </head>
@@ -19,19 +18,21 @@
         background-color: skyblue;
         text-align: center;
     }
-    #bach:hover{
-        animation-name: bosch;
-        animation-duration: 3s;
-        animation-timing-function: linear;
-        animation-iteration-count: infinite;
-        filter: brightness(100%);
-    }
     #bach{
         display: block;
         margin: 0 auto 20px;
         width: 200px;
         height: 200px;
         box-shadow: #fff 4px 4px 0 0, #000 4px 4px 0 1px;
+        transition: all 1s ease;
+    }
+    #bach:hover {
+        width: 75vw;
+        height: auto;
+        object-fit: cover;
+        transform: translateX(300px);
+        position: relative;
+        z-index: 9999;
     }
     @keyframes bosch{
         0%{
@@ -44,17 +45,26 @@
     h1 {margin-bottom: 30px;}
     p {margin-bottom: 20px;}
     .wikicontent {
+        background: rgba(0, 5, 10, 0.85); /* Deep space-black tint */
+        border: 2px solid #00F0FF;        /* Electric Cyan outline */
+        border-left: 12px solid #00F0FF;   /* Thick accent stripe on the left */
+        border-radius: 4px;                /* Sharp aerospace edges */
+        padding: 30px;
         position: absolute;
-        top: calc(5% + 40px);
-        right: 5%;
-        height: 400px;
-        width: 400px;
-        font-size: 12px;
+        top: calc(0% + 40px);
+        right: 0.8%;
+        height: 500px;
+        width: 500px;
+        color: #FFB800;
+        font-family: monospace;
+        font-size: 15px;
         overflow: 500px;
         overflow-y: auto;
         align-items: center;
         letter-spacing: 5px;
         display: inline-block;
+        box-shadow: 0 0 25px rgba(0, 240, 255, 0.15);
+        clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
     }
     .wikicontent img {
         margin-right: 15px;
@@ -65,13 +75,13 @@
     }
     .main-content {
         position: relative;
-        left: -200px;
+        left: -300px;
     }
 </style>
 <div class="main-content">
     <br>
-    <a href="https://maattthhhh.github.io/Pokemon/Pokemon.html"><img src="static/internationalspacestation.jpg" style="width:200px; height: 200px" id="bach"></a>
     <h1>Where is the ISS?</h1>
+    <a href="https://maattthhhh.github.io/Pokemon/Pokemon.html"><img src="static/internationalspacestation.jpg" id="bach"></a>
     <p>
         Latitude: <span id="lat"></span><br />
         Longitude: <span id="lon"></span><br />
@@ -91,6 +101,7 @@
             const { latitude, longitude } = data;
             console.log(latitude);
             console.log(longitude);
+            nasa(latitude, longitude);
 
             document.getElementById('lat').textContent = latitude;
             document.getElementById('lon').textContent = longitude;
@@ -126,6 +137,36 @@
                 temperature: current.temp_C + "℃"
             };
             }}
+        async function nasa(latitude, longitude) {
+            const nasaurl = "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi";
+            const imageDate = new Date();
+            imageDate.setUTCDate(imageDate.getUTCDate() - 2);
+            const date = imageDate.toISOString().slice(0, 10);
+            const latSize = 1.0;
+            const aspectRatio = 2.25;
+            const lonSize = latSize * aspectRatio / Math.cos(latitude * Math.PI / 180);
+
+            const params = new URLSearchParams({
+                SERVICE: "WMS",
+                VERSION: "1.1.1",
+                REQUEST: "GetMap",
+                LAYERS: "MODIS_Terra_CorrectedReflectance_TrueColor",
+                STYLES: "",
+                SRS: "EPSG:4326",
+                BBOX: `${longitude-lonSize},${latitude-latSize},${longitude+lonSize},${latitude+latSize}`,
+                WIDTH: 2304,
+                HEIGHT: 1024,
+                FORMAT: "image/jpeg",
+                TIME: date
+            });
+            const imageURL = `${nasaurl}?${params.toString()}`;
+            const bach = document.getElementById("bach");
+            bach.onload = function() {
+                bach.classList.add("enlarged");
+            };
+
+            bach.src = imageURL;
+        }
         getISS();
 </script>        
 </body>
