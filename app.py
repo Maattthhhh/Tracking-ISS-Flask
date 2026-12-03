@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template
+from flask import Flask, render_template, request, jsonify
 import re
 import bs4
 import requests
@@ -10,9 +10,47 @@ from geopy.geocoders import Nominatim
 import urllib.parse
 from lxml import etree
 from PIL import Image
+import sqlite3
+from datetime import datetime, timezone
 
 my_email = os.getenv("MY_SCRAPER_EMAIL", "satoshi.kon.fanboy@gmail.com")
 app = Flask(__name__)
+
+def create_database():
+    connection = sqlite3.connect("iss_history.db")
+    cursor = connection.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS iss_records (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            recorded_at TEXT NOT NULL,
+            latitude REAL NOT NULL,
+            longitude REAL NOT NULL,
+            location TEXT,
+            weather TEXT,
+            temperature REAL
+        )
+    """)
+    connection.commit()
+    connection.close()
+create_database()
+
+def get_history(selected_date):
+    connection = sqlite3.connect("iss_history.db")
+    cursor = connection.cursor()
+    cursor.execute("""
+        SELECT *
+        FROM iss_records
+        WHERE DATE(recorded_at) = ?
+    """, (selected_date,))
+    records = cursor.fetchall()
+    connection.close()
+    return records
+
+@app.route('/get_history')
+def history():
+    selected_date = request.args.get('date')
+    records = get_history(selected_date)
+    return jsonify(records)
 
 @app.route('/')
 def index():
@@ -28,7 +66,8 @@ def index():
     print("ISS Longitude: ", longitude)
 
     #uses an API to locate which city, country and/or continent the coordinates point towards
-    req = requests.get("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+str(latitude)+"&longitude="+str(longitude)+"&localityLanguage=en")
+    req = requests.get("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+str(latitude)+"&longitude="+str(longitude)+"&localityLanguage=en",
+    timeout=(5, 10))
     if req.status_code == 200:
         iss = req.json()
 
@@ -255,6 +294,32 @@ def index():
                     cleaned_text = "The International Space Station is currently near "+iss['locality']+", "+iss['countryName']+"."
 
     return render_template('index.html', cleaned_text=cleaned_text, wikimage_src=wikimage_src)
+
+@app.route('/save_history', methods=['POST'])
+def save_history():
+
+    data = request.get_json()
+
+    connection = sqlite3.connect("iss_history.db")
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        INSERT INTO iss_records
+        (recorded_at, latitude, longitude, location, weather, temperature)
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, (
+        datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+        data['latitude'],
+        data['longitude'],
+        data['location'],
+        data['weather'],
+        data['temperature']
+    ))
+
+    connection.commit()
+    connection.close()
+
+    return jsonify({"status": "success"})
 
 @app.route('/static/<path:filename>')
 def serve_static(filename):
