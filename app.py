@@ -56,7 +56,10 @@ def history():
 def index():
     cleaned_text = ""
     #sends request to get the latitude and longitude of the International Space Station
-    req = requests.get('https://api.wheretheiss.at/v1/satellites/25544', timeout=3)
+    req = requests.get(
+        'https://api.wheretheiss.at/v1/satellites/25544',
+        timeout=(10, 20)
+    )
     data = req.json()
     latitude = float(data['latitude'])
     longitude = float(data['longitude'])

@@ -45,10 +45,10 @@
     h1 {margin-bottom: 30px;}
     p {margin-bottom: 20px;}
     .wikicontent {
-        background: rgba(0, 5, 10, 0.85); /* Deep space-black tint */
-        border: 2px solid #00F0FF;        /* Electric Cyan outline */
-        border-left: 12px solid #00F0FF;   /* Thick accent stripe on the left */
-        border-radius: 4px;                /* Sharp aerospace edges */
+        background: rgba(0, 5, 10, 0.85);
+        border: 2px solid #00F0FF;
+        border-left: 12px solid #00F0FF;
+        border-radius: 4px;
         padding: 30px;
         position: absolute;
         top: calc(0% + 40px);
@@ -172,12 +172,9 @@
         width: 145px;
         border-radius: 50px;
     }
-
     .nasa-download-btn:hover .text {
         opacity: 1;
     }
-
-    /* Mobile positioning */
     @media (max-width: 600px) {
         .nasa-download-btn {
             bottom: 15px;
@@ -218,7 +215,9 @@
     <script>
         const api_url = 'https://api.wheretheiss.at/v1/satellites/25544';
         async function getISS() {
-            const response = await fetch(api_url);
+            const response = await fetch(api_url, {
+                signal: AbortSignal.timeout(10000)
+            });
             const data = await response.json();
             const { latitude, longitude } = data;
             nasa(latitude, longitude);
@@ -242,11 +241,8 @@
             } else {
                 location = geoData.locality + ", " + geoData.countryName;
             }
-
             document.getElementById('loc').textContent =
                 "The International Space Station is currently near " + location + ".";
-
-            // Retrieve weather using ISS coordinates instead of city name
             try {
                 const condition = await getCondition(latitude, longitude);
 
@@ -267,19 +263,13 @@
             }
 
             async function getCondition(latitude, longitude) {
-
                 const urlc = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&timezone=auto`;
-
                 const response = await fetch(urlc);
-
                 if (!response.ok) {
                     throw new Error("Weather API returned " + response.status);
                 }
-
                 const data = await response.json();
-
                 const current = data.current;
-
                 const weatherDescriptions = {
                     0: "Clear sky",
                     1: "Mainly clear",
@@ -324,7 +314,7 @@
                 SERVICE: "WMS",
                 VERSION: "1.1.1",
                 REQUEST: "GetMap",
-                LAYERS: "MODIS_Terra_CorrectedReflectance_TrueColor",
+                LAYERS: "VIIRS_NOAA20_CorrectedReflectance_TrueColor",
                 STYLES: "",
                 SRS: "EPSG:4326",
                 BBOX: `${longitude-lonSize},${latitude-latSize},${longitude+lonSize},${latitude+latSize}`,
@@ -386,17 +376,11 @@
         var historyDate = document.getElementById('history-date');
 
         historyDate.addEventListener('change', async function() {
-
             var selectedDate = historyDate.value;
-
             const response = await fetch('/get_history?date=' + selectedDate);
-
             historyRecords = await response.json();
-
             currentRecord = 0;
-
             displayHistory();
-
         });
         var historyRecords = [];
         var currentRecord = 0;
@@ -411,11 +395,8 @@
                 button.style.display = 'none';
                 return;
             }
-
             var record = historyRecords[currentRecord];
-
             var item = document.createElement('li');
-
             var details = [
                 `Recorded: ${record[1]}`,
                 `Latitude: ${record[2]}`,
@@ -424,28 +405,20 @@
                 `Weather: ${record[5]}`,
                 `Temperature: ${record[6]}`
             ];
-
             details.forEach(function(detail) {
                 var line = document.createElement('div');
                 line.textContent = detail;
                 item.appendChild(line);
             });
-
             historyList.appendChild(item);
-
             button.style.display = historyRecords.length > 1 ? 'block' : 'none';
-
         }
         function toggleHistory() {
-
             currentRecord++;
-
             if (currentRecord >= historyRecords.length) {
                 currentRecord = 0;
             }
-
             displayHistory();
-
         }
 </script>
 <button id="downloadNASA" class="nasa-download-btn" type="button">
