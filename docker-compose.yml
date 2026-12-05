@@ -1,8 +1,7 @@
-version: '3'
 services:
-  django:
+  flask:
     image: flaskapp:0.0.1
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile
     ports:
