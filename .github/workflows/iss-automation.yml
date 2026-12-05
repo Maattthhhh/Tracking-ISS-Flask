@@ -28,6 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Maattthhhh/Pokemon-flask
+          ref: master
           token: ${{ secrets.ISS_POKEMON_TOKEN }}
           path: Pokemon-flask
 

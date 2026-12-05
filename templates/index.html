@@ -261,7 +261,6 @@
                 document.getElementById('cli').textContent =
                     "Weather information currently unavailable.";
             }
-
             async function getCondition(latitude, longitude) {
                 const urlc = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&timezone=auto`;
                 const response = await fetch(urlc);
