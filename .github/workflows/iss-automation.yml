@@ -19,13 +19,13 @@ jobs:
 
     steps:
       - name: Checkout Tracking-ISS-Flask
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           token: ${{ secrets.ISS_POKEMON_TOKEN }}
           path: tracking-iss-flask
 
       - name: Checkout Pokemon-flask
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Maattthhhh/Pokemon-flask
           ref: master
