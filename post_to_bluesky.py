@@ -56,10 +56,21 @@ def post_iss_update():
         return
 
     client = Client()
-    client.login(
-        os.environ["BLUESKY_HANDLE"],
-        os.environ["BLUESKY_APP_PASSWORD"]
-    )
+
+    handle = os.environ.get("BLUESKY_HANDLE", "")
+    password = os.environ.get("BLUESKY_APP_PASSWORD", "")
+
+    print("Handle secret exists:", bool(handle))
+    print("Handle has @ prefix:", handle.startswith("@"))
+    print("Handle contains spaces:", any(c.isspace() for c in handle))
+    print("Password secret exists:", bool(password))
+    print("Password length:", len(password))
+    print("Password hyphen count:", password.count("-"))
+    print("Password has surrounding whitespace:", password != password.strip())
+
+    client.login(handle.strip(), password.strip())
+
+    print("Bluesky authentication successful!")
 
     post_text = (
         f"🛰️ ISS Tracker Update\n\n"
