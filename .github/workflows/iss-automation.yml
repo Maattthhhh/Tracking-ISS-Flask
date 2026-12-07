@@ -41,6 +41,7 @@ jobs:
         run: |
           python -m pip install -r tracking-iss-flask/requirements.txt
           python -m pip install python-dotenv
+          python -m pip install atproto
 
       - name: Collect ISS observation
         working-directory: tracking-iss-flask
