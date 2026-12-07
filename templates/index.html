@@ -121,7 +121,6 @@
     #iss-history {
         padding-left: 20px;
     }
-    /* NASA floating download button */
     .nasa-download-btn {
         position: fixed;
         bottom: 25px;
@@ -224,6 +223,10 @@
             let location = "";
             let weather = "";
             let temperature = null;
+            let wikiTitle = JSON.parse('{{ wiki_title | tojson | safe }}');
+            let wikiUrl = JSON.parse('{{ wiki_url | tojson | safe }}');
+            let wikiDescription = JSON.parse('{{ wiki_description | tojson | safe }}');
+            let wikiImage = JSON.parse('{{ wiki_image | tojson | safe }}');
             document.getElementById('lat').textContent = latitude;
             document.getElementById('lon').textContent = longitude;
 
@@ -292,7 +295,6 @@
                     96: "Thunderstorm with hail",
                     99: "Heavy thunderstorm with hail"
                 };
-
                 return {
                     description: weatherDescriptions[current.weather_code] || "Unknown conditions",
                     temperature: current.temperature_2m
@@ -308,7 +310,6 @@
             const latSize = 1.0;
             const aspectRatio = 2.25;
             const lonSize = latSize * aspectRatio / Math.cos(latitude * Math.PI / 180);
-
             const params = new URLSearchParams({
                 SERVICE: "WMS",
                 VERSION: "1.1.1",
@@ -333,21 +334,16 @@
             downloadButton.onclick = async function() {
                 try {
                     const response = await fetch(imageURL);
-
                     if (!response.ok) {
                         throw new Error("Failed to retrieve NASA image");
                     }
-
                     const blob = await response.blob();
-
                     const filename = `nasa_${latitude}_${longitude}_${date}.jpg`;
                     const downloadURL = URL.createObjectURL(blob);
-
                     const link = document.createElement("a");
                     link.href = downloadURL;
                     link.download = filename;
                     link.click();
-
                     URL.revokeObjectURL(downloadURL);
 
                 } catch (error) {
@@ -368,12 +364,15 @@
                     longitude: longitude,
                     location: location,
                     weather: weather,
-                    temperature: temperature
+                    temperature: temperature,
+                    wiki_title: wikiTitle,
+                    wiki_url: wikiUrl,
+                    wiki_description: wikiDescription,
+                    wiki_image: wikiImage
                 })
             });
         }
         var historyDate = document.getElementById('history-date');
-
         historyDate.addEventListener('change', async function() {
             var selectedDate = historyDate.value;
             const response = await fetch('/get_history?date=' + selectedDate);
@@ -433,6 +432,6 @@
         </svg>
     </div>
     <div class="text">Download</div>
-</button>        
+</button>
 </body>
 </html>

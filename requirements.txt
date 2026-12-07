@@ -4,3 +4,4 @@ requests==2.34.2
 geopy==2.5.0
 lxml==6.2.1
 gunicorn==27.0.1
+atproto

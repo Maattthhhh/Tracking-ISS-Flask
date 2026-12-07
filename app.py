@@ -30,6 +30,19 @@ def create_database():
             temperature REAL
         )
     """)
+    cursor.execute("PRAGMA table_info(iss_records)")
+    existing_columns = [column[1] for column in cursor.fetchall()]
+    new_columns = {
+        "wiki_title": "TEXT",
+        "wiki_url": "TEXT",
+        "wiki_description": "TEXT",
+        "wiki_image": "TEXT"
+    }
+    for column, data_type in new_columns.items():
+        if column not in existing_columns:
+            cursor.execute(
+                f"ALTER TABLE iss_records ADD COLUMN {column} {data_type}"
+            )
     connection.commit()
     connection.close()
 create_database()
@@ -55,7 +68,12 @@ def history():
 @app.route('/')
 def index():
     cleaned_text = ""
-    #sends request to get the latitude and longitude of the International Space Station
+    wiki_title = None
+    wiki_url = None
+    wiki_description = None
+    wiki_image = None
+    response = None
+    page_soup = None
     req = requests.get(
         'https://api.wheretheiss.at/v1/satellites/25544',
         timeout=(10, 20)
@@ -126,6 +144,7 @@ def index():
                                 continue
                             text_with_notations = p.get_text()
                             cleaned_text = re.sub(r'\[\d+\]', '', text_with_notations)
+                            wiki_description = cleaned_text
                             print()
                             print("The International Space Station is currently near "+iss['localityInfo']['informative'][0]['name']+".")
                             print()
@@ -177,6 +196,7 @@ def index():
                                 continue
                             text_with_notations = p.get_text()
                             cleaned_text = re.sub(r'\[\d+\]', '', text_with_notations)
+                            wiki_description = cleaned_text
                             print()
                             print("The International Space Station is currently near "+iss['continent'])
                             print()
@@ -228,6 +248,7 @@ def index():
                             continue
                         text_with_notations = p.get_text()
                         cleaned_text = re.sub(r'\[\d+\]', '', text_with_notations)
+                        wiki_description = cleaned_text
                         print()
                         print("The International Space Station is currently near "+iss['countryName'])
                         print()
@@ -280,6 +301,7 @@ def index():
                         continue
                     text_with_notations = p.get_text()
                     cleaned_text = re.sub(r'\[\d+\]', '', text_with_notations)
+                    wiki_description = cleaned_text
                     print()
                     print("The International Space Station is currently near "+iss['locality']+", "+iss['countryName']+".")
                     print()
@@ -295,34 +317,68 @@ def index():
                     cleaned_text = "The current weather in " + city + " is " + condition
                 except Exception as e:
                     cleaned_text = "The International Space Station is currently near "+iss['locality']+", "+iss['countryName']+"."
+    if response is not None and response.status_code == 200 and page_soup is not None:
+        heading = page_soup.find(id="firstHeading")
+        wiki_title = heading.get_text(strip=True) if heading else None
+        wiki_url = response.url
+        wiki_image = wikimage_src
 
-    return render_template('index.html', cleaned_text=cleaned_text, wikimage_src=wikimage_src)
-
+    return render_template(
+        'index.html',
+        cleaned_text=cleaned_text,
+        wikimage_src=wikimage_src,
+        wiki_title=wiki_title,
+        wiki_url=wiki_url,
+        wiki_description=wiki_description,
+        wiki_image=wiki_image
+    )
 @app.route('/save_history', methods=['POST'])
 def save_history():
-
     data = request.get_json()
-
     connection = sqlite3.connect("iss_history.db")
     cursor = connection.cursor()
-
     cursor.execute("""
         INSERT INTO iss_records
-        (recorded_at, latitude, longitude, location, weather, temperature)
-        VALUES (?, ?, ?, ?, ?, ?)
+        (
+            recorded_at,
+            latitude,
+            longitude,
+            location,
+            weather,
+            temperature,
+            wiki_title,
+            wiki_url,
+            wiki_description,
+            wiki_image
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
         data['latitude'],
         data['longitude'],
         data['location'],
         data['weather'],
-        data['temperature']
+        data['temperature'],
+        data.get('wiki_title'),
+        data.get('wiki_url'),
+        data.get('wiki_description'),
+        data.get('wiki_image')
     ))
-
     connection.commit()
     connection.close()
-
     return jsonify({"status": "success"})
+
+@app.route('/get_all_history')
+def get_all_history():
+    connection = sqlite3.connect("iss_history.db")
+    connection.row_factory = sqlite3.Row
+    records = connection.execute("""
+        SELECT *
+        FROM iss_records
+        ORDER BY id DESC
+    """).fetchall()
+    connection.close()
+    return jsonify([dict(row) for row in records])
 
 @app.route('/static/<path:filename>')
 def serve_static(filename):
