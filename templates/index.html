@@ -1,15 +1,19 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/jpg" sizes="16x16" href="static/internationalspacestation.jpg">
+    <link rel="icon" type="image/jpg" sizes="16x16" href="{{ url_for('static', filename='internationalspacestation.jpg') }}">
     <title>Where is the ISS?</title>
 </head>
+
 <body style="background-color:skyblue;">
+
 <style>
     @import url('https://fonts.cdnfonts.com/css/yas');
+
     body {
         font-family: 'Yas', sans-serif;
         line-height: 1.6;
@@ -18,7 +22,8 @@
         background-color: skyblue;
         text-align: center;
     }
-    #bach{
+
+    #bach {
         display: block;
         margin: 0 auto 20px;
         width: 200px;
@@ -26,6 +31,7 @@
         box-shadow: #fff 4px 4px 0 0, #000 4px 4px 0 1px;
         transition: all 1s ease;
     }
+
     #bach:hover {
         width: 75vw;
         height: auto;
@@ -34,62 +40,171 @@
         position: relative;
         z-index: 9999;
     }
-    @keyframes bosch{
-        0%{
-            transform: rotate(0deg);
-        }
-        100%{
-            transform: rotate(360deg);
-        }
+
+    @keyframes bosch {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
     }
-    h1 {margin-bottom: 30px;}
-    p {margin-bottom: 20px;}
+
+    h1 {
+        margin-bottom: 30px;
+    }
+
+    p {
+        margin-bottom: 20px;
+    }
+
+    /* WIKIPEDIA / NEWS FLIP CARD */
+
     .wikicontent {
-        background: rgba(0, 5, 10, 0.85);
+        position: absolute;
+        top: 40px;
+        right: 0.8%;
+        width: 500px;
+        height: 500px;
+        perspective: 1000px;
+        z-index: 10;
+        cursor: pointer;
+    }
+
+    .wikicontent-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.7s;
+        transform-style: preserve-3d;
+    }
+
+    .wikicontent.is-flipped .wikicontent-inner {
+        transform: rotateY(180deg);
+    }
+
+    .wikicontent-front,
+    .wikicontent-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        background: rgba(0, 5, 10, 0.95);
         border: 2px solid #00F0FF;
         border-left: 12px solid #00F0FF;
         border-radius: 4px;
         padding: 30px;
-        position: absolute;
-        top: calc(0% + 40px);
-        right: 0.8%;
-        height: 500px;
-        width: 500px;
         color: #FFB800;
         font-family: monospace;
         font-size: 15px;
-        overflow: 500px;
-        overflow-y: auto;
-        align-items: center;
         letter-spacing: 5px;
-        display: inline-block;
         box-shadow: 0 0 25px rgba(0, 240, 255, 0.15);
         clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
     }
-    .wikicontent img {
+
+    .wikicontent-front {
+        overflow-y: auto;
+    }
+
+    .wikicontent-front img {
         margin-right: 15px;
         max-width: 200px;
         max-height: 200px;
         transition: -webkit-transform 0.25s ease, transform 0.25s ease;
         object-fit: contain;
     }
+
+    .wikicontent-back {
+        transform: rotateY(180deg);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 20px;
+    }
+
+    .wikicontent-back h2 {
+        color: #00F0FF;
+        font-size: 17px;
+        letter-spacing: 2px;
+        margin-top: 0;
+        border-bottom: 1px solid #00F0FF;
+        padding-bottom: 12px;
+    }
+
+    .news-location {
+        color: #FFB800;
+        font-size: 12px;
+        margin-bottom: 12px;
+        letter-spacing: 2px;
+    }
+
+    #news-feed {
+        overflow-y: auto;
+        flex: 1;
+        padding-right: 8px;
+        cursor: auto;
+        letter-spacing: normal;
+    }
+
+    .news-item {
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+    }
+
+    .news-item a {
+        color: #00F0FF;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .news-item a:hover {
+        color: #FFB800;
+    }
+
+    .news-item small {
+        display: block;
+        color: #888;
+        margin-top: 6px;
+        font-size: 10px;
+    }
+
+    .news-item p {
+        color: #bbb;
+        font-size: 11px;
+        line-height: 1.5;
+        letter-spacing: normal;
+    }
+
+    .news-return {
+        color: #00F0FF;
+        font-size: 10px;
+        text-align: center;
+        padding-top: 10px;
+        cursor: pointer;
+        border-top: 1px solid rgba(0, 240, 255, 0.3);
+        letter-spacing: 2px;
+    }
+
     .main-content {
         position: relative;
         left: -300px;
         text-indent: 2em;
     }
+
     #armando {
         width: 1em;
         height: 1em;
         object-fit: cover;
         margin-right: 0.25em;
     }
-    #armando:hover{
+
+    #armando:hover {
         animation-name: bosch;
         animation-duration: 1.2s;
         animation-timing-function: linear;
         animation-iteration-count: infinite;
     }
+
     .history-content {
         position: relative;
         width: 450px;
@@ -103,14 +218,17 @@
         box-shadow: #000 4px 4px 0 1px;
         font-family: "Comic Sans MS", "Comic Sans", cursive;
     }
+
     .history-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
     }
+
     .history-header h2 {
         margin: 0;
     }
+
     #history-toggle {
         font-size: 20px;
         cursor: pointer;
@@ -118,31 +236,27 @@
         border-radius: 8px;
         padding: 5px 12px;
     }
+
     #iss-history {
         padding-left: 20px;
     }
+
     .nasa-download-btn {
         position: fixed;
         bottom: 25px;
         right: 25px;
         z-index: 9999;
-
         display: flex;
         align-items: center;
         justify-content: flex-start;
-
         width: 50px;
         height: 50px;
-
         border: none;
         border-radius: 50px;
-
         background-color: #212121;
         color: white;
-
         cursor: pointer;
         overflow: hidden;
-
         transition: width 0.3s ease;
         box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
@@ -150,11 +264,9 @@
     .nasa-download-btn .sign {
         min-width: 50px;
         height: 50px;
-
         display: flex;
         align-items: center;
         justify-content: center;
-
         transition: all 0.3s ease;
     }
 
@@ -163,7 +275,6 @@
         font-size: 14px;
         font-weight: 600;
         opacity: 0;
-
         transition: opacity 0.2s ease;
     }
 
@@ -171,9 +282,32 @@
         width: 145px;
         border-radius: 50px;
     }
+
     .nasa-download-btn:hover .text {
         opacity: 1;
     }
+
+    @media (max-width: 768px) {
+        .wikicontent {
+            position: relative;
+            top: auto;
+            right: auto;
+            width: 85vw;
+            height: 85vw;
+            max-width: 420px;
+            max-height: 500px;
+            margin: 30px auto;
+        }
+
+        .main-content {
+            left: 0;
+        }
+
+        .history-content {
+            width: 100%;
+        }
+    }
+
     @media (max-width: 600px) {
         .nasa-download-btn {
             bottom: 15px;
@@ -181,26 +315,71 @@
         }
     }
 </style>
+
 <div class="main-content">
-    <h1><img src="static/internationalspacestation.jpg" id="armando">
-    Where is the ISS?</h1>
+
+    <h1>
+        <img src="{{ url_for('static', filename='internationalspacestation.jpg') }}" id="armando">
+        Where is the ISS?
+    </h1>
+
     <a href="https://maattthhhh.github.io/Pokemon/Pokemon.html">
-        <img src="static/internationalspacestation.jpg" id="bach">
+        <img src="{{ url_for('static', filename='internationalspacestation.jpg') }}" id="bach">
     </a>
+
     <p style="font-size: 15px;" id="wakawaka"></p>
+
     <p>
-        Latitude: <span id="lat"></span><br />
-        Longitude: <span id="lon"></span><br />
-        Location: <span id="loc"></span><br />
+        Latitude: <span id="lat"></span><br>
+        Longitude: <span id="lon"></span><br>
+        Location: <span id="loc"></span><br>
         <span id="cli"></span>
     </p>
+
 </div>
-    <div class="wikicontent">
-        <img src="{{ wikimage_src }}" alt="Scraped Image">
-        <p>{{ cleaned_text }}</p>
+
+<div class="wikicontent" onclick="this.classList.toggle('is-flipped')">
+
+    <div class="wikicontent-inner">
+
+        <div class="wikicontent-front">
+
+            <img src="{{ wikimage_src }}" alt="Scraped Image">
+
+            <p>{{ cleaned_text }}</p>
+
+            <p style="color: #00F0FF; text-align: center; font-size: 11px;">
+                [ CLICK TO ACCESS LOCAL NEWS ]
+            </p>
+
+        </div>
+
+        <div class="wikicontent-back">
+
+            <h2>LOCAL NEWS</h2>
+
+            <div class="news-location">
+                CURRENT LOCATION: <span id="news-location">AWAITING DATA</span>
+            </div>
+
+            <div id="news-feed" onclick="event.stopPropagation()">
+                Loading intelligence reports...
+            </div>
+
+            <div class="news-return">
+                [ CLICK TO RETURN ]
+            </div>
+
+        </div>
+
     </div>
+
+</div>
+
 <br>
+
 <div class="history-content">
+
     <div class="history-header">
         <h2>ISS History</h2>
         <button id="history-toggle" onclick="toggleHistory()">→</button>
@@ -210,44 +389,95 @@
     <input type="date" id="history-date">
 
     <ul id="iss-history"></ul>
+
 </div>
-    <script>
-        const api_url = 'https://api.wheretheiss.at/v1/satellites/25544';
-        async function getISS() {
+
+<script>
+
+    const api_url = 'https://api.wheretheiss.at/v1/satellites/25544';
+
+    const wikiTitle = {{ wiki_title | tojson }};
+    const wikiUrl = {{ wiki_url | tojson }};
+    const wikiDescription = {{ wiki_description | tojson }};
+    const wikiImage = {{ wiki_image | tojson }};
+
+    async function getISS() {
+
+        try {
+
             const response = await fetch(api_url, {
                 signal: AbortSignal.timeout(10000)
             });
+
+            if (!response.ok) {
+                throw new Error("ISS API returned " + response.status);
+            }
+
             const data = await response.json();
+
             const { latitude, longitude } = data;
-            nasa(latitude, longitude);
-            let location = "";
-            let weather = "";
-            let temperature = null;
-            let wikiTitle = JSON.parse('{{ wiki_title | tojson | safe }}');
-            let wikiUrl = JSON.parse('{{ wiki_url | tojson | safe }}');
-            let wikiDescription = JSON.parse('{{ wiki_description | tojson | safe }}');
-            let wikiImage = JSON.parse('{{ wiki_image | tojson | safe }}');
+
             document.getElementById('lat').textContent = latitude;
             document.getElementById('lon').textContent = longitude;
 
-            const geoapiurl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`;
-            const geoResponse = await fetch(geoapiurl);
-            const geoData = await geoResponse.json();            
-            if (geoData.locality && geoData.locality.includes("GMT")) {
-                if (geoData.continent) {
-                    location = geoData.continent;
-                } else {
-                    location = geoData.localityInfo.informative[0].name;
-                }
-            } else if (!geoData.locality) {
-                location = geoData.continent || geoData.countryName || "Open ocean";
-            } else {
-                location = geoData.locality + ", " + geoData.countryName;
+            nasa(latitude, longitude);
+
+            let location = "";
+            let weather = "Unavailable";
+            let temperature = null;
+
+            const geoapiurl =
+                `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`;
+
+            const geoResponse = await fetch(geoapiurl, {
+                signal: AbortSignal.timeout(15000)
+            });
+
+            if (!geoResponse.ok) {
+                throw new Error("Reverse geocoding failed");
             }
+
+            const geoData = await geoResponse.json();
+
+            if (
+                geoData.locality &&
+                geoData.locality.includes("GMT")
+            ) {
+
+                location =
+                    geoData.continent ||
+                    geoData.countryName ||
+                    "Open ocean";
+
+            } else if (!geoData.locality) {
+
+                location =
+                    geoData.continent ||
+                    geoData.countryName ||
+                    "Open ocean";
+
+            } else {
+
+                location = geoData.locality;
+
+                if (geoData.countryName) {
+                    location += ", " + geoData.countryName;
+                }
+
+            }
+
             document.getElementById('loc').textContent =
-                "The International Space Station is currently near " + location + ".";
+                "The International Space Station is currently near " +
+                location + ".";
+
+            fetchNews(location);
+
             try {
-                const condition = await getCondition(latitude, longitude);
+
+                const condition = await getCondition(
+                    latitude,
+                    longitude
+                );
 
                 weather = condition.description;
                 temperature = condition.temperature;
@@ -256,170 +486,468 @@
                     `Weather near ISS: ${temperature}℃, ${weather}`;
 
             } catch (error) {
-                console.error("Weather retrieval failed:", error);
 
-                weather = "Unavailable";
-                temperature = null;
+                console.error("Weather retrieval failed:", error);
 
                 document.getElementById('cli').textContent =
                     "Weather information currently unavailable.";
-            }
-            async function getCondition(latitude, longitude) {
-                const urlc = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&timezone=auto`;
-                const response = await fetch(urlc);
-                if (!response.ok) {
-                    throw new Error("Weather API returned " + response.status);
-                }
-                const data = await response.json();
-                const current = data.current;
-                const weatherDescriptions = {
-                    0: "Clear sky",
-                    1: "Mainly clear",
-                    2: "Partly cloudy",
-                    3: "Overcast",
-                    45: "Fog",
-                    48: "Depositing rime fog",
-                    51: "Light drizzle",
-                    53: "Moderate drizzle",
-                    55: "Dense drizzle",
-                    61: "Slight rain",
-                    63: "Moderate rain",
-                    65: "Heavy rain",
-                    71: "Slight snow",
-                    73: "Moderate snow",
-                    75: "Heavy snow",
-                    80: "Rain showers",
-                    81: "Moderate rain showers",
-                    82: "Violent rain showers",
-                    95: "Thunderstorm",
-                    96: "Thunderstorm with hail",
-                    99: "Heavy thunderstorm with hail"
-                };
-                return {
-                    description: weatherDescriptions[current.weather_code] || "Unknown conditions",
-                    temperature: current.temperature_2m
-                };
-            }
-        await saveISSRecord(latitude, longitude, location, weather, temperature);
-        }
-        async function nasa(latitude, longitude) {
-            const nasaurl = "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi";
-            const imageDate = new Date();
-            imageDate.setUTCDate(imageDate.getUTCDate() - 2);
-            const date = imageDate.toISOString().slice(0, 10);
-            const latSize = 1.0;
-            const aspectRatio = 2.25;
-            const lonSize = latSize * aspectRatio / Math.cos(latitude * Math.PI / 180);
-            const params = new URLSearchParams({
-                SERVICE: "WMS",
-                VERSION: "1.1.1",
-                REQUEST: "GetMap",
-                LAYERS: "VIIRS_NOAA20_CorrectedReflectance_TrueColor",
-                STYLES: "",
-                SRS: "EPSG:4326",
-                BBOX: `${longitude-lonSize},${latitude-latSize},${longitude+lonSize},${latitude+latSize}`,
-                WIDTH: 2304,
-                HEIGHT: 1024,
-                FORMAT: "image/jpeg",
-                TIME: date
-            });
-            const imageURL = `${nasaurl}?${params.toString()}`;
-            const bach = document.getElementById("bach");
-            bach.onload = function() {
-                bach.classList.add("enlarged");
-            };
-            bach.src = imageURL;
-            document.getElementById('wakawaka').textContent = "Satellite view of Earth from ISS (" + date + ")"
-            const downloadButton = document.getElementById("downloadNASA");
-            downloadButton.onclick = async function() {
-                try {
-                    const response = await fetch(imageURL);
-                    if (!response.ok) {
-                        throw new Error("Failed to retrieve NASA image");
-                    }
-                    const blob = await response.blob();
-                    const filename = `nasa_${latitude}_${longitude}_${date}.jpg`;
-                    const downloadURL = URL.createObjectURL(blob);
-                    const link = document.createElement("a");
-                    link.href = downloadURL;
-                    link.download = filename;
-                    link.click();
-                    URL.revokeObjectURL(downloadURL);
 
-                } catch (error) {
-                    console.error("Image download failed:", error);
-                    alert("Unable to download NASA image. Check the browser console.");
-                }
-            };
+            }
+
+            await saveISSRecord(
+                latitude,
+                longitude,
+                location,
+                weather,
+                temperature,
+                wikiTitle,
+                wikiUrl,
+                wikiDescription,
+                wikiImage
+            );
+
+        } catch (error) {
+
+            console.error("ISS retrieval failed:", error);
+
+            document.getElementById('loc').textContent =
+                "Unable to retrieve the current ISS location.";
+
         }
-        getISS();
-        async function saveISSRecord(latitude, longitude, location, weather, temperature) {
-            await fetch('/save_history', {
+
+    }
+
+
+    async function getCondition(latitude, longitude) {
+
+        const urlc =
+            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&timezone=auto`;
+
+        const response = await fetch(urlc, {
+            signal: AbortSignal.timeout(15000)
+        });
+
+        if (!response.ok) {
+            throw new Error("Weather API returned " + response.status);
+        }
+
+        const data = await response.json();
+
+        const current = data.current;
+
+        const weatherDescriptions = {
+            0: "Clear sky",
+            1: "Mainly clear",
+            2: "Partly cloudy",
+            3: "Overcast",
+            45: "Fog",
+            48: "Depositing rime fog",
+            51: "Light drizzle",
+            53: "Moderate drizzle",
+            55: "Dense drizzle",
+            61: "Slight rain",
+            63: "Moderate rain",
+            65: "Heavy rain",
+            71: "Slight snow",
+            73: "Moderate snow",
+            75: "Heavy snow",
+            80: "Rain showers",
+            81: "Moderate rain showers",
+            82: "Violent rain showers",
+            95: "Thunderstorm",
+            96: "Thunderstorm with hail",
+            99: "Heavy thunderstorm with hail"
+        };
+
+        return {
+            description:
+                weatherDescriptions[current.weather_code] ||
+                "Unknown conditions",
+
+            temperature: current.temperature_2m
+        };
+
+    }
+
+
+    async function nasa(latitude, longitude) {
+
+        const nasaurl =
+            "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi";
+
+        const imageDate = new Date();
+
+        imageDate.setUTCDate(imageDate.getUTCDate() - 2);
+
+        const date = imageDate.toISOString().slice(0, 10);
+
+        const latSize = 1.0;
+        const aspectRatio = 2.25;
+
+        const lonSize =
+            latSize * aspectRatio /
+            Math.max(0.05, Math.abs(Math.cos(latitude * Math.PI / 180)));
+
+        const params = new URLSearchParams({
+
+            SERVICE: "WMS",
+            VERSION: "1.1.1",
+            REQUEST: "GetMap",
+            LAYERS: "VIIRS_NOAA20_CorrectedReflectance_TrueColor",
+            STYLES: "",
+            SRS: "EPSG:4326",
+
+            BBOX:
+                `${longitude-lonSize},${latitude-latSize},${longitude+lonSize},${latitude+latSize}`,
+
+            WIDTH: 2304,
+            HEIGHT: 1024,
+            FORMAT: "image/jpeg",
+            TIME: date
+
+        });
+
+        const imageURL = `${nasaurl}?${params.toString()}`;
+
+        const bach = document.getElementById("bach");
+
+        bach.onload = function() {
+            bach.classList.add("enlarged");
+        };
+
+        bach.onerror = function() {
+            console.error("NASA satellite image failed to load.");
+        };
+
+        bach.src = imageURL;
+
+        document.getElementById('wakawaka').textContent =
+            "Satellite view of Earth from ISS (" + date + ")";
+
+        const downloadButton =
+            document.getElementById("downloadNASA");
+
+        let wallpaperDirHandle = null;
+
+        downloadButton.onclick = async function() {
+
+            try {
+
+                if (!window.showDirectoryPicker) {
+                    throw new Error(
+                        "Folder selection is not supported in this browser."
+                    );
+                }
+
+                if (!wallpaperDirHandle) {
+
+                    wallpaperDirHandle =
+                        await window.showDirectoryPicker({
+                            mode: 'readwrite'
+                        });
+
+                }
+
+                const response = await fetch(imageURL);
+
+                if (!response.ok) {
+                    throw new Error("Failed to retrieve NASA image");
+                }
+
+                const blob = await response.blob();
+
+                const filename =
+                    `nasa_${latitude}_${longitude}_${date}.jpg`;
+
+                const fileHandle =
+                    await wallpaperDirHandle.getFileHandle(
+                        filename,
+                        { create: true }
+                    );
+
+                const writable = await fileHandle.createWritable();
+
+                await writable.write(blob);
+
+                await writable.close();
+
+                console.log(
+                    `Saved ${filename} directly to your selected folder!`
+                );
+
+            } catch (error) {
+
+                console.error("Image download failed:", error);
+
+            }
+
+        };
+
+    }
+
+
+    async function fetchNews(location) {
+
+        const newsBox =
+            document.getElementById("news-feed");
+
+        const newsLocation =
+            document.getElementById("news-location");
+
+        location = location.trim().replace(/,\s*$/, "");
+
+        newsLocation.textContent = location.toUpperCase();
+
+        newsBox.textContent =
+            "Retrieving intelligence reports...";
+
+        const url =
+            `/get_news?location=${encodeURIComponent(location)}`;
+
+        try {
+
+            const response = await fetch(url, {
+                signal: AbortSignal.timeout(25000)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.details ||
+                    data.error ||
+                    "News request failed"
+                );
+            }
+
+            if (!data.articles || data.articles.length === 0) {
+
+                newsBox.textContent =
+                    "No recent articles found for this location.";
+
+                return;
+
+            }
+
+            newsBox.innerHTML = "";
+
+            data.articles.forEach(article => {
+
+                const item = document.createElement("div");
+
+                item.className = "news-item";
+
+                const link = document.createElement("a");
+
+                link.href = article.url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = article.title;
+
+                const source = document.createElement("small");
+
+                source.textContent =
+                    article.domain || "Google News";
+
+                const date = document.createElement("p");
+
+                date.textContent =
+                    article.seendate || "";
+
+                item.appendChild(link);
+                item.appendChild(source);
+                item.appendChild(date);
+
+                newsBox.appendChild(item);
+
+            });
+
+            console.log(
+                `Retrieved ${data.articles.length} articles for ${location}`
+            );
+
+        } catch (error) {
+
+            console.error("News API error:", error);
+
+            newsBox.textContent =
+                "Unable to retrieve intelligence reports.";
+
+        }
+
+    }
+
+
+    async function saveISSRecord(
+        latitude,
+        longitude,
+        location,
+        weather,
+        temperature,
+        wikiTitle,
+        wikiUrl,
+        wikiDescription,
+        wikiImage
+    ) {
+
+        try {
+
+            const response = await fetch('/save_history', {
+
                 method: 'POST',
+
                 headers: {
                     'Content-Type': 'application/json'
                 },
+
                 body: JSON.stringify({
+
                     latitude: latitude,
                     longitude: longitude,
                     location: location,
                     weather: weather,
                     temperature: temperature,
+
                     wiki_title: wikiTitle,
                     wiki_url: wikiUrl,
                     wiki_description: wikiDescription,
                     wiki_image: wikiImage
+
                 })
+
             });
+
+            if (!response.ok) {
+                throw new Error("Failed to save ISS history");
+            }
+
+        } catch (error) {
+
+            console.error("ISS history save error:", error);
+
         }
-        var historyDate = document.getElementById('history-date');
-        historyDate.addEventListener('change', async function() {
-            var selectedDate = historyDate.value;
-            const response = await fetch('/get_history?date=' + selectedDate);
+
+    }
+
+
+    var historyDate =
+        document.getElementById('history-date');
+
+    var historyRecords = [];
+
+    var currentRecord = 0;
+
+    historyDate.addEventListener('change', async function() {
+
+        var selectedDate = historyDate.value;
+
+        if (!selectedDate) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                '/get_history?date=' +
+                encodeURIComponent(selectedDate)
+            );
+
+            if (!response.ok) {
+                throw new Error("History request failed");
+            }
+
             historyRecords = await response.json();
+
             currentRecord = 0;
+
             displayHistory();
+
+        } catch (error) {
+
+            console.error("History retrieval failed:", error);
+
+        }
+
+    });
+
+
+    function displayHistory() {
+
+        var historyList =
+            document.getElementById('iss-history');
+
+        var button =
+            document.getElementById('history-toggle');
+
+        historyList.innerHTML = '';
+
+        if (historyRecords.length === 0) {
+
+            historyList.textContent =
+                'No records found for this date.';
+
+            button.style.display = 'none';
+
+            return;
+
+        }
+
+        var record = historyRecords[currentRecord];
+
+        var item = document.createElement('li');
+
+        var details = [
+
+            `Recorded: ${record[1]}`,
+            `Latitude: ${record[2]}`,
+            `Longitude: ${record[3]}`,
+            `Location: ${record[4]}`,
+            `Weather: ${record[5]}`,
+            `Temperature: ${record[6]}`
+
+        ];
+
+        details.forEach(function(detail) {
+
+            var line = document.createElement('div');
+
+            line.textContent = detail;
+
+            item.appendChild(line);
+
         });
-        var historyRecords = [];
-        var currentRecord = 0;
-        function displayHistory() {
-            var historyList = document.getElementById('iss-history');
-            var button = document.getElementById('history-toggle');
 
-            historyList.innerHTML = '';
+        historyList.appendChild(item);
 
-            if (historyRecords.length === 0) {
-                historyList.textContent = 'No records found for this date.';
-                button.style.display = 'none';
-                return;
-            }
-            var record = historyRecords[currentRecord];
-            var item = document.createElement('li');
-            var details = [
-                `Recorded: ${record[1]}`,
-                `Latitude: ${record[2]}`,
-                `Longitude: ${record[3]}`,
-                `Location: ${record[4]}`,
-                `Weather: ${record[5]}`,
-                `Temperature: ${record[6]}`
-            ];
-            details.forEach(function(detail) {
-                var line = document.createElement('div');
-                line.textContent = detail;
-                item.appendChild(line);
-            });
-            historyList.appendChild(item);
-            button.style.display = historyRecords.length > 1 ? 'block' : 'none';
+        button.style.display =
+            historyRecords.length > 1 ? 'block' : 'none';
+
+    }
+
+
+    function toggleHistory() {
+
+        if (historyRecords.length === 0) {
+            return;
         }
-        function toggleHistory() {
-            currentRecord++;
-            if (currentRecord >= historyRecords.length) {
-                currentRecord = 0;
-            }
-            displayHistory();
+
+        currentRecord++;
+
+        if (currentRecord >= historyRecords.length) {
+            currentRecord = 0;
         }
+
+        displayHistory();
+
+    }
+
+
+    getISS();
+
 </script>
+
 <button id="downloadNASA" class="nasa-download-btn" type="button">
+
     <div class="sign">
         <svg
             viewBox="0 0 24 24"
@@ -431,7 +959,10 @@
             <path d="M5 20h14v-2H5v2zm7-18v11l4-4 1.4 1.4L12 18l-5.4-5.6L8 11l4 4V2z"/>
         </svg>
     </div>
+
     <div class="text">Download</div>
+
 </button>
+
 </body>
 </html>

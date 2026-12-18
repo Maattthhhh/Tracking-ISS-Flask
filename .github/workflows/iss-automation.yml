@@ -32,6 +32,14 @@ jobs:
           token: ${{ secrets.ISS_POKEMON_TOKEN }}
           path: Pokemon-flask
 
+      - name: Checkout Collatz-flask
+        uses: actions/checkout@v7
+        with:
+          repository: Maattthhhh/Collatz-flask
+          ref: main
+          token: ${{ secrets.ISS_POKEMON_TOKEN }}
+          path: Collatz-flask
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

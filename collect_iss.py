@@ -1,10 +1,25 @@
-
 import requests
 import sqlite3
 from datetime import datetime, timezone
+from pathlib import Path
+
+ISS_DATABASE = Path(__file__).resolve().parent / "iss_history.db"
+MAX_ISS_RECORDS = 151
 
 def collect_iss():
+    # Check ISS collection limit
+    connection = sqlite3.connect(ISS_DATABASE)
 
+    total_records = connection.execute("""
+        SELECT COUNT(*)
+        FROM iss_records
+    """).fetchone()[0]
+
+    connection.close()
+
+    if total_records >= MAX_ISS_RECORDS:
+        print(f"ISS collection limit reached: {total_records}/{MAX_ISS_RECORDS}")
+        return
     # Retrieve ISS coordinates
     response = requests.get(
         "https://api.wheretheiss.at/v1/satellites/25544",
@@ -107,7 +122,7 @@ def collect_iss():
     print("ISS Temperature:", temperature)
 
     # Save observation to existing database
-    connection = sqlite3.connect("iss_history.db")
+    connection = sqlite3.connect(ISS_DATABASE)
     cursor = connection.cursor()
 
     cursor.execute("""
